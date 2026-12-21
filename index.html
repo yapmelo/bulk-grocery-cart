@@ -107,9 +107,9 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
 .dealRow .for{font-weight:700}
 .dealEach{margin-top:8px;font-size:14px}
 .money{position:relative}
-.money::before{content:"$";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
+.money::before{content:var(--cur,"$");position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mute);pointer-events:none}
 .deal .money::before{color:#6b5a00}
-.money input{padding-left:26px}
+.money input{padding-left:var(--curPad,26px)}
 .preview{border-top:2px dashed var(--line);margin-top:4px;padding-top:12px}
 .pvTot{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-weight:600}
 .pvTot .big{font-size:30px;font-weight:800;line-height:1}
@@ -165,6 +165,20 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
 .brandLogo{display:block;height:52px;width:auto;margin-left:-16px}
 .brandRow .histLink{margin:0;padding:0 2px}
 .aboutLogo{display:block;height:48px;width:auto;margin:0 auto}
+.cat{font-size:13px;padding-inline:4px;hyphens:auto}
+.topLinks{display:flex;flex-direction:column;align-items:flex-end}
+.topLinks .histLink{min-height:30px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:600;min-height:44px;margin:0}
+.chk input{width:22px;height:22px;min-height:0;accent-color:var(--green)}
+.setReset{background:none;color:var(--mute);text-decoration:underline;text-underline-offset:3px;width:100%;margin-top:6px}
+body{text-transform:capitalize}
+.about p{text-transform:none}
+button,select{text-transform:inherit}
+input{text-transform:none}
+input::placeholder{text-transform:capitalize}
+.chk.off{opacity:.45;cursor:not-allowed}
+.chk.off input{cursor:not-allowed}
+.about .tagline{margin-top:10px;font-weight:700;color:var(--green)}
 /* brand: Forest Green header and active tabs, Harvest Gold calls to action, Pale Butter deals, Soft Mint totals */
 .add,.checkout{background:var(--tag);color:var(--tagInk)}
 .add:active:not(:disabled),.checkout:active{filter:brightness(.9)}
@@ -189,7 +203,7 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
 <div class="wrap">
   <section class="cart" id="cart">
     <div class="brandRow"><img class="brandLogo" src="brand/tenfold-logo-white.png" alt="Tenfold" width="1092" height="320">
-    <button type="button" class="histLink" id="histBtn" aria-expanded="false" aria-controls="hist">History</button></div>
+    <div class="topLinks"><button type="button" class="histLink" id="histBtn" aria-expanded="false" aria-controls="hist">History</button><button type="button" class="histLink" id="setBtn" aria-expanded="false" aria-controls="settings">Settings</button></div></div>
     <button class="cartTop" id="cartToggle" aria-expanded="false" aria-controls="cartBody">
       <span class="lbl"><b>Cart</b><span id="cartCount">0 items</span></span>
       <span class="grandBox"><span class="grand num" id="grand">$0.00</span><span class="grandSub">1-unit deal prices</span></span>
@@ -199,6 +213,7 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
   </section>
 
   <section class="card hist" id="hist" hidden></section>
+  <section class="card hist" id="settings" hidden></section>
 
   <div class="f storeF">
     <label for="storePick">Store name <span class="hint">(optional)</span></label>
@@ -245,9 +260,10 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
   <section class="list" id="catList"></section>
 
   <details class="about">
-    <summary>About</summary>
+    <summary>About Tenfold</summary>
     <img class="aboutLogo" src="brand/tenfold-logo.png" alt="Tenfold" width="1092" height="320">
-    <p>Tenfold is made for buying groceries in bulk for food drives, as a way of giving to charity. Plan what to buy, spot the best deals, and stretch every dollar further for the people it helps.</p>
+    <p>Giving to a food drive shouldn’t mean guesswork in the aisle. Tenfold is a mobile tool built for bulk grocery shopping, helping you plan what to buy, compare value on the spot, and turn everyday generosity into lasting support for people in need.</p>
+    <p class="tagline">Tenfold: Multiply the impact of every dollar you give.</p>
   </details>
 </div>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo" type="button">Undo</button></div>
@@ -263,35 +279,58 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
     <symbol id="i-veg" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M21 11c-3-3-6-1-8 2L5 27l14-8c3-2 5-5 2-8z"/><path d="M21 11l2-6M21 11l6-2M21 11l4-4"/><path d="M12 16l2 2M9 21l2 2"/></g></symbol>
     <symbol id="i-other" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 11h20l-2 17H8z"/><path d="M11 11V8a5 5 0 0 1 10 0v3"/></g></symbol>
     <symbol id="i-bin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></g></symbol>
+    <symbol id="i-meat" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 14c0-5 5-8.5 11.5-8.5S27 9 27 14c0 4-2.5 6-6 7l-3 1c-2.5 1-3.5 4.5-7 4.5C7 26.5 5 21 5 14z"/><path d="M9 13c1-3 4-4.5 7-4.5"/><circle cx="20" cy="14" r="3"/></g></symbol>
+    <symbol id="i-sea" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 16c4-6 12-8 18-4l7-4v16l-7-4c-6 4-14 2-18-4z"/></g><circle cx="10" cy="15" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-bake" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M7 15a5 5 0 0 1 3-10h12a5 5 0 0 1 3 10v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1z"/><path d="M12 11l2 3M18 11l2 3"/></g></symbol>
+    <symbol id="i-cond" viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M9 13h14l-1.5 15h-11z"/><path d="M9 13a7 7 0 0 1 14 0"/></g><g fill="currentColor"><circle cx="13" cy="8.5" r="1.2"/><circle cx="16" cy="7" r="1.2"/><circle cx="19" cy="8.5" r="1.2"/></g></symbol>
     <symbol id="i-pen" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></g></symbol>
   </defs>
 </svg>
 
 <script>
 {
-const CATS=[["bisc","Biscuits"],["can","Canned Foods"],["drink","Drinks"],["egg","Eggs"],["fruit","Fruits"],["rice","Rice / Noodles"],["veg","Vegetables"],["other","Others"]];
+const CATS=[["bake","Bakery"],["can","Canned Foods"],["cond","Condiments, Oils & Spices"],["egg","Dairy & Eggs"],["drink","Drinks"],["fruit","Fruits"],["meat","Meat & Poultry"],["rice","Rice / Noodles"],["sea","Seafood"],["bisc","Snacks & Confectionery"],["veg","Vegetables"],["other","Others"]];
 const KEY="bulkCart.v1";
 const SHOW_EXAMPLES=false; // true shows the "Add example items" button
 const $=id=>document.getElementById(id);
+const capWords=t=>t.replace(/(^|[\s(\/])(\p{Ll})/gu,(m,a,b)=>a+b.toUpperCase());
+const capOpts=root=>root.querySelectorAll&&root.querySelectorAll("option,optgroup").forEach(o=>{
+  if(o.tagName=="OPTGROUP"){const v=capWords(o.label);if(v!==o.label)o.label=v}
+  else{const v=capWords(o.text);if(v!==o.text)o.text=v}});
+new MutationObserver(ms=>ms.forEach(m=>{const t=m.target.closest?m.target.closest("select")||m.target:null;if(t)capOpts(t)})).observe(document.body,{childList:true,subtree:true});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const money=c=>"$"+(c/100).toFixed(2);
+const SKEY="tenfold.settings.v1";
+const DEFAULTS={city:"sg",stores:true,mode:"daily",cur:"$",date:"dmy"}; // Singapore
+let settings={...DEFAULTS};
+try{Object.assign(settings,JSON.parse(localStorage.getItem(SKEY)||"{}"))}catch(e){}
+if("sg" in settings){settings.stores=settings.sg;delete settings.sg}
+const CURS=[["$","$ Dollar"],["€","€ Euro"],["£","£ Pound"],["¥","¥ Yen / Yuan"],["₩","₩ Won"],["₹","₹ Rupee"],["RM","RM Ringgit"],["Rp","Rp Rupiah"],["₱","₱ Peso"],["฿","฿ Baht"],["₫","₫ Dong"],["AED","AED Dirham"]];
+const DATEF=[["dmy","DD/MM/YY (day first)"],["mdy","MM/DD/YY (month first)"],["ymd","YY/MM/DD (year first)"]];
+const CITIES=[{"id": "bkk", "name": "Bangkok", "cur": "฿", "date": "dmy", "stores": ["Lotus's", "Big C", "Makro", "Tops", "Villa Market", "Gourmet Market"]}, {"id": "pek", "name": "Beijing", "cur": "¥", "date": "ymd", "stores": ["Wumart", "Hema", "Walmart", "Sam's Club", "RT-Mart", "Jingkelong"]}, {"id": "ber", "name": "Berlin", "cur": "€", "date": "dmy", "stores": ["Edeka", "Rewe", "Aldi", "Lidl", "Kaufland", "Penny"]}, {"id": "bos", "name": "Boston", "cur": "$", "date": "mdy", "stores": ["Market Basket", "Stop & Shop", "Star Market", "Whole Foods", "Trader Joe's", "Costco"]}, {"id": "chi", "name": "Chicago", "cur": "$", "date": "mdy", "stores": ["Jewel-Osco", "Mariano's", "Aldi", "Whole Foods", "Trader Joe's", "Costco"]}, {"id": "dxb", "name": "Dubai", "cur": "AED", "date": "dmy", "stores": ["Carrefour", "Lulu", "Spinneys", "Union Coop", "Choithrams", "Waitrose"]}, {"id": "sgn", "name": "Ho Chi Minh City", "cur": "₫", "date": "dmy", "stores": ["Co.opmart", "WinMart", "Bach Hoa Xanh", "GO!", "Lotte Mart", "Aeon"]}, {"id": "hk", "name": "Hong Kong", "cur": "$", "date": "dmy", "stores": ["Wellcome", "ParknShop", "Market Place", "Aeon", "Yata", "759 Store"]}, {"id": "jkt", "name": "Jakarta", "cur": "Rp", "date": "dmy", "stores": ["Superindo", "Hypermart", "Transmart", "Lotte Mart", "Ranch Market", "Alfamart"]}, {"id": "kl", "name": "Kuala Lumpur", "cur": "RM", "date": "dmy", "stores": ["Lotus's", "AEON", "Jaya Grocer", "Mydin", "Village Grocer", "99 Speedmart"]}, {"id": "lon", "name": "London", "cur": "£", "date": "dmy", "stores": ["Tesco", "Sainsbury's", "Asda", "Lidl", "Aldi", "Waitrose"]}, {"id": "la", "name": "Los Angeles", "cur": "$", "date": "mdy", "stores": ["Ralphs", "Vons", "Trader Joe's", "Food 4 Less", "Smart & Final", "Costco"]}, {"id": "mnl", "name": "Manila", "cur": "₱", "date": "mdy", "stores": ["SM Supermarket", "Puregold", "Robinsons Supermarket", "Savemore", "S&R", "Landers"]}, {"id": "mel", "name": "Melbourne", "cur": "$", "date": "dmy", "stores": ["Woolworths", "Coles", "Aldi", "IGA", "Costco"]}, {"id": "bom", "name": "Mumbai", "cur": "₹", "date": "dmy", "stores": ["DMart", "Reliance Smart", "Star Bazaar", "Nature's Basket", "More", "Spencer's"]}, {"id": "nyc", "name": "New York City", "cur": "$", "date": "mdy", "stores": ["Trader Joe's", "Whole Foods", "Key Food", "Stop & Shop", "Target", "Costco"]}, {"id": "par", "name": "Paris", "cur": "€", "date": "dmy", "stores": ["Carrefour", "Monoprix", "Franprix", "E.Leclerc", "Auchan", "Lidl"]}, {"id": "sf", "name": "San Francisco", "cur": "$", "date": "mdy", "stores": ["Safeway", "Trader Joe's", "Whole Foods", "Grocery Outlet", "Lucky", "Costco"]}, {"id": "sel", "name": "Seoul", "cur": "₩", "date": "ymd", "stores": ["E-Mart", "Homeplus", "Lotte Mart", "GS The Fresh", "Costco"]}, {"id": "sha", "name": "Shanghai", "cur": "¥", "date": "ymd", "stores": ["Hema", "RT-Mart", "Walmart", "Sam's Club", "Lianhua", "City Shop"]}, {"id": "sg", "name": "Singapore", "cur": "$", "date": "dmy", "stores": ["FairPrice", "Giant", "Sheng Siong", "Cold Storage", "Don Don Donki", "Prime Supermarket"]}, {"id": "syd", "name": "Sydney", "cur": "$", "date": "dmy", "stores": ["Woolworths", "Coles", "Aldi", "IGA", "Harris Farm", "Costco"]}, {"id": "tpe", "name": "Taipei", "cur": "$", "date": "ymd", "stores": ["PX Mart", "Carrefour", "Simple Mart", "RT-Mart", "Jasons", "Costco"]}, {"id": "tyo", "name": "Tokyo", "cur": "¥", "date": "ymd", "stores": ["Aeon", "Life", "Seiyu", "OK Store", "Gyomu Super", "Don Quijote"]}, {"id": "yyz", "name": "Toronto", "cur": "$", "date": "dmy", "stores": ["Loblaws", "No Frills", "Metro", "Sobeys", "FreshCo", "Costco"]}, {"id": "other", "name": "Other city", "cur": "$", "date": "dmy", "stores": []}];
+const cityOf=()=>CITIES.find(c=>c.id==settings.city)||CITIES.find(c=>c.id=="sg");
+// "Shopping for": charity shows the original 8 categories (plus any already in the cart)
+const MODES=[["charity","Charity & food drives"],["daily","Everyday groceries"]];
+const CHARITY=["bisc","can","drink","egg","fruit","rice","veg","other"];
+const shownCats=()=>CATS.filter(([k])=>settings.mode!="charity"||CHARITY.includes(k)||items.some(i=>i.cat==k));
+const money=c=>settings.cur+(c/100).toFixed(2);
 const cents=v=>{const n=parseFloat(v);return isFinite(n)&&n>=0?Math.round(n*100):null};
 const int=v=>{const n=parseInt(v,10);return isFinite(n)&&n>0?n:null};
 const catName=k=>CATS.find(c=>c[0]==k)[1];
 const nameOptional=k=>k=="egg";
-const PRESETS={can:["Tuna in water","Baked beans","Sardines","Luncheon meat","Corned beef","Sweet corn"],egg:["10 pack","30 pack","Free-range 10 pack"],rice:["Jasmine rice 5kg","Brown rice 5kg","Instant noodles 5-pack","Spaghetti","Rice vermicelli"],bisc:["Cream crackers","Digestives","Chocolate cookies","Wafers"],drink:["Mineral water 1.5L","Green tea 1.5L","Soft drink cans 24-pack","Orange juice 1L","UHT milk 1L"],fruit:["Apples","Bananas","Oranges","Grapes","Pears"],veg:["Broccoli","Carrots","Potatoes","Onions","Cabbage","Tomatoes"],other:["Toilet paper 10 rolls","Dish soap","Cooking oil 2L","Laundry detergent"]};
-const HINTS={can:"e.g. Tuna in water",egg:"e.g. Free-range, 30 pack",rice:"e.g. Jasmine rice 5kg",bisc:"e.g. Cream crackers",drink:"e.g. Green tea 1.5L",fruit:"e.g. Apples, bag of 6",veg:"e.g. Broccoli",other:"e.g. Toilet paper 10 rolls"};
+const PRESETS={bake:["White bread","Wholemeal bread","Croissants","Muffins","Cake"],can:["Tuna in water","Baked beans","Sardines","Luncheon meat","Corned beef","Sweet corn"],cond:["Cooking oil 2L","Soy sauce","Vinegar","Ketchup","Dried herbs","Salt","Sugar 2kg"],egg:["Eggs 10 pack","Eggs 30 pack","Free-range eggs 10 pack","Fresh milk 1L","Butter 250g","Cheddar cheese","Yogurt","Cooking cream"],drink:["Mineral water 1.5L","Green tea 1.5L","Soft drink cans 24-pack","Orange juice 1L","UHT milk 1L"],fruit:["Apples","Bananas","Oranges","Grapes","Pears"],meat:["Beef mince","Pork belly","Chicken breast","Whole chicken","Lamb chops","Marinated chicken wings"],rice:["Jasmine rice 5kg","Brown rice 5kg","Instant noodles 5-pack","Spaghetti","Rice vermicelli"],sea:["Whole fish","Salmon fillet","Fish fillet","Prawns","Mussels","Squid"],bisc:["Potato chips","Cream crackers","Digestives","Mixed nuts","Dried mango","Chocolate bar","Sweets"],veg:["Broccoli","Carrots","Potatoes","Onions","Cabbage","Tomatoes"],other:["Toilet paper 10 rolls","Dish soap","Laundry detergent","Tissue box"]};
+const HINTS={bake:"e.g. Wholemeal bread",can:"e.g. Tuna in water",cond:"e.g. Soy sauce",egg:"e.g. Fresh milk 1L",drink:"e.g. Green tea 1.5L",fruit:"e.g. Apples, bag of 6",meat:"e.g. Chicken breast 1kg",rice:"e.g. Jasmine rice 5kg",sea:"e.g. Salmon fillet",bisc:"e.g. Potato chips",veg:"e.g. Broccoli",other:"e.g. Toilet paper 10 rolls"};
 // Example items: [cat, name, dealUnits, dealPrice, storePrice, qty] (prices in dollars)
-const EXAMPLES=[["can","Tuna chunks in water",3,5.5,2.1,12],["can","Baked beans",4,5,1.45,6],["egg","30 pack",2,13,7.2,3],["rice","Jasmine rice 5kg",2,22,12.5,2],["rice","Instant noodles 5-pack",3,9,3.4,7],["bisc","Cream crackers",2,4.5,2.6,4],["drink","Green tea 1.5L",2,4,2.35,9],["fruit","Apples, bag of 6",null,null,4.5,2],["veg","Broccoli",3,5,1.9,3],["other","Toilet paper 10 rolls",2,15,8.9,2]];
+const EXAMPLES=[["can","Tuna chunks in water",3,5.5,2.1,12],["can","Baked beans",4,5,1.45,6],["egg","Eggs 30 pack",2,13,7.2,3],["rice","Jasmine rice 5kg",2,22,12.5,2],["rice","Instant noodles 5-pack",3,9,3.4,7],["bisc","Cream crackers",2,4.5,2.6,4],["drink","Green tea 1.5L",2,4,2.35,9],["fruit","Apples, bag of 6",null,null,4.5,2],["veg","Broccoli",3,5,1.9,3],["other","Toilet paper 10 rolls",2,15,8.9,2],["meat","Chicken breast 1kg",2,15,8.5,4],["sea","Salmon fillet",null,null,9.9,2],["bake","Wholemeal bread",2,5,2.95,3],["cond","Soy sauce 640ml",2,6,3.5,2]];
 
 const HKEY="bulkCart.history.v1";
-const STORES=["FairPrice","Giant","Sheng Siong","Cold Storage","Don Don Donki","Prime Supermarket"];
+const SG_STORES=["FairPrice","Giant","Sheng Siong","Cold Storage","Don Don Donki","Prime Supermarket"];
+const sgStores=()=>settings.stores?cityOf().stores:[];
 let hist2=[],storeName="",storeHist=[],cmpKey="",undoFn=null;
 try{hist2=JSON.parse(localStorage.getItem(HKEY)||"[]")||[]}catch(e){}
 const saveHist=()=>{try{localStorage.setItem(HKEY,JSON.stringify(hist2))}catch(e){}};
 const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const p2=n=>String(n).padStart(2,"0");
-const fmtDate=at=>{const d=new Date(at);return `${p2(d.getDate())}/${p2(d.getMonth()+1)}/${p2(d.getFullYear()%100)} ${DAYS[d.getDay()]}`};
+const fmtDate=at=>{const d=new Date(at),D=p2(d.getDate()),M=p2(d.getMonth()+1),Y=p2(d.getFullYear()%100);const o=settings.date=="mdy"?[M,D,Y]:settings.date=="ymd"?[Y,M,D]:[D,M,Y];return `${o.join("/")} ${DAYS[d.getDay()]}`};
 const fmtTime=at=>{const d=new Date(at);return `${p2(d.getHours())}:${p2(d.getMinutes())}`};
 let sortBy="addAsc",hist={},items=[],cat="can",editId=null,lastRemoved=null,toastT;
 try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){items=s.items||[];cat=s.cat||cat;hist=s.hist||{};sortBy=s.sortBy||sortBy;storeName=s.storeName||"";storeHist=s.storeHist||[]}}catch(e){}
@@ -315,7 +354,7 @@ function calcRows(it,r){
   if(r.left)h+=`<span class="k s">Store</span><span class="num">${r.left} × ${it.store!=null?money(it.store):"?"}</span><span class="v num">${it.store!=null?money(r.left*it.store):"?"}</span>`;
   return `<div class="calc">${h}</div>`;
 }
-const displayName=it=>it.name||catName(it.cat);
+const displayName=it=>it.name||(it.cat=="egg"?"Eggs":catName(it.cat));
 
 const SORTS=[["addAsc","Added: oldest first"],["addDesc","Added: newest first"],["nameAsc","Name: A to Z"],["nameDesc","Name: Z to A"]];
 function sorted(list){
@@ -329,7 +368,7 @@ function sorted(list){
 function rowHTML(it,withDel){
   const r=calc(it);
   const tag=r.hasDeal?`<span class="dealTag">${it.dUnits} for ${money(it.dPrice)}</span>`:"";
-  const unitTxt=r.hasDeal?`1 unit with deal: <b class="num">$${(r.unit/100).toFixed(2)}</b>`:`1 unit at store: <b class="num">${money(it.store)}</b>`;
+  const unitTxt=r.hasDeal?`1 unit with deal: <b class="num">${money(r.unit)}</b>`:`1 unit at store: <b class="num">${money(it.store)}</b>`;
   return `<div class="row${it.id==editId?" editing":""}">
     <div class="nm">${esc(displayName(it))}${tag}${it.ex?`<span class="exTag">Example</span>`:""}</div><div class="tot num">${money(r.total)}</div>
     <div class="btns"><button type="button" class="pen" data-edit="${esc(it.id)}" aria-label="Edit ${esc(displayName(it))}"><svg><use href="#i-pen"/></svg></button>${withDel===true?`<button type="button" class="bin" data-del="${esc(it.id)}" aria-label="Delete ${esc(displayName(it))}"><svg><use href="#i-bin"/></svg></button>`:""}</div>
@@ -349,7 +388,7 @@ function render(){
   $("cartBody").innerHTML=groups?groups+`<div class="allTot"><span>Total for all qty</span><b class="num">${money(total)}</b></div><button type="button" class="clear" id="clearBtn">Clear cart</button><div class="confirm" id="confirm"><button type="button" class="yes" id="yes">Clear all</button><button type="button" class="no" id="no">Keep</button></div><button type="button" class="checkout" id="checkoutBtn">Check out</button>`:`<div class="empty">Your cart is empty.</div>`;
   if(items.some(i=>i.ex))$("cartBody").insertAdjacentHTML("beforeend",`<button type="button" class="exBtn" id="exBtn" data-ex="off">Remove example items</button>`);
   else if(SHOW_EXAMPLES)$("cartBody").insertAdjacentHTML("beforeend",`<button type="button" class="exBtn" id="exBtn" data-ex="on">Add example items</button>`);
-  $("cats").innerHTML=CATS.map(([k,n])=>{const c=items.filter(i=>i.cat==k).length;
+  $("cats").innerHTML=shownCats().map(([k,n])=>{const c=items.filter(i=>i.cat==k).length;
     return `<button type="button" class="cat" data-k="${k}" aria-pressed="${k==cat}"${editId&&k!=cat?" disabled":""}><svg aria-hidden="true"><use href="#i-${k}"/></svg>${n}${c?`<span class="ct">${c}</span>`:""}</button>`}).join("")+`<p class="lockNote">Save or cancel your edit to change category.</p>`;
   $("cats").classList.toggle("locked",!!editId);
   const name=catName(cat);
@@ -373,7 +412,7 @@ function cmpHTML(key){
   const rows=pastOf(key);if(!rows.length)return"";
   const best=Math.min(...rows.map(x=>x.r.unit));
   return `<table class="cmpTbl"><thead><tr><th>Date · store</th><th>Deal</th><th class="r">1 unit (deal)</th><th class="r">Store / unit</th></tr></thead><tbody>${rows.map(({h,i,r})=>
-    `<tr><td>${fmtDate(h.at)}<small>${where(h)}</small></td><td>${r.hasDeal?`${i.dUnits} for ${money(i.dPrice)}`:"—"}</td><td class="r num${r.unit==best?" best":""}">$${(r.unit/100).toFixed(2)}</td><td class="r num">${i.store!=null?money(i.store):"—"}</td></tr>`).join("")}</tbody></table>`;
+    `<tr><td>${fmtDate(h.at)}<small>${where(h)}</small></td><td>${r.hasDeal?`${i.dUnits} for ${money(i.dPrice)}`:"—"}</td><td class="r num${r.unit==best?" best":""}">${money(r.unit)}</td><td class="r num">${i.store!=null?money(i.store):"—"}</td></tr>`).join("")}</tbody></table>`;
 }
 function renderHist(){
   if($("hist").hidden)return;
@@ -386,7 +425,7 @@ function renderHist(){
   const list=hist2.slice().sort((a,b)=>b.at-a.at).map(h=>{
     const tot=h.items.reduce((s,i)=>s+calc(i).total,0),units=h.items.reduce((s,i)=>s+i.qty,0);
     return `<details class="ck"><summary><b>${fmtDate(h.at)}</b><b class="num">${money(tot)}</b><span class="m">${where(h)} · ${h.items.length} item${h.items.length==1?"":"s"} · ${units} units · ${fmtTime(h.at)}</span></summary>
-    <div class="ckBody"><p class="ckLbl">Items</p>${h.items.map(i=>{const r=calc(i);return `<div class="row"><div class="nm">${esc(displayName(i))}<span class="qtyTag num">× ${i.qty}</span></div><div class="tot num">${money(r.total)}</div><div class="unit">${r.hasDeal?`Deal ${i.dUnits} for ${money(i.dPrice)} · 1 unit with deal: <b class="num">$${(r.unit/100).toFixed(2)}</b>`:`No deal · 1 unit at store: <b class="num">${money(i.store)}</b>`}</div><div class="how">${calcRows(i,r)}</div></div>`}).join("")}
+    <div class="ckBody"><p class="ckLbl">Items</p>${h.items.map(i=>{const r=calc(i);return `<div class="row"><div class="nm">${esc(displayName(i))}<span class="qtyTag num">× ${i.qty}</span></div><div class="tot num">${money(r.total)}</div><div class="unit">${r.hasDeal?`Deal ${i.dUnits} for ${money(i.dPrice)} · 1 unit with deal: <b class="num">${money(r.unit)}</b>`:`No deal · 1 unit at store: <b class="num">${money(i.store)}</b>`}</div><div class="how">${calcRows(i,r)}</div></div>`}).join("")}
     <button type="button" class="ckDel" data-hdel="${esc(h.id)}">Delete this checkout</button></div></details>`}).join("");
   $("hist").innerHTML=head+`<label for="cmpPick">Compare prices</label><select id="cmpPick"><option value="">Choose an item…</option>${opts}</select><div id="cmpOut">${cmpKey?cmpHTML(cmpKey):""}</div><h3>Past checkouts</h3>${list}`;
 }
@@ -424,16 +463,16 @@ $("pick").addEventListener("change",()=>{const n=$("pick").value=="__new";$("nam
 function remember(n){if(!n)return;const h=hist[cat]||(hist[cat]=[]);if(!h.includes(n)&&!PRESETS[cat].includes(n))h.unshift(n);hist[cat]=h.slice(0,30)}
 function preview(){
   const f=readForm();
-  const nm=f.name||(nameOptional(cat)?catName(cat):"");
+  const nm=f.name||(nameOptional(cat)?"Eggs":"");
   const past=nm?pastOf(cat+"|"+nm.toLowerCase()):[];
   if(past.length){const last=past[0],best=past.reduce((a,b)=>b.r.unit<a.r.unit?b:a);
-    $("pastHint").innerHTML=`Last time: <b class="num">$${(last.r.unit/100).toFixed(2)}</b>/unit at ${where(last.h)}, ${fmtDate(last.h.at)}`+(best!==last?` · Lowest: <b class="num">$${(best.r.unit/100).toFixed(2)}</b> at ${where(best.h)}, ${fmtDate(best.h.at)}`:"");
+    $("pastHint").innerHTML=`Last time: <b class="num">${money(last.r.unit)}</b>/unit at ${where(last.h)}, ${fmtDate(last.h.at)}`+(best!==last?` · Lowest: <b class="num">${money(best.r.unit)}</b> at ${where(best.h)}, ${fmtDate(best.h.at)}`:"");
   }else $("pastHint").textContent="";
   const partialDeal=(f.dUnits==null)!==(f.dPrice==null);
-  $("dealEach").textContent=f.dUnits&&f.dPrice!=null?`1 unit with deal: $${(f.dPrice/f.dUnits/100).toFixed(2)}`:"1 unit with deal: —";
+  $("dealEach").textContent=f.dUnits&&f.dPrice!=null?`1 unit with deal: ${money(f.dPrice/f.dUnits)}`:"1 unit with deal: —";
   let warn="",ok=false;
   if(!f.qty||(f.store==null&&!(f.dUnits&&f.dPrice!=null))){
-    $("pvLines").innerHTML=`<div class="empty2">Enter a price and qty</div>`;$("pvTotal").textContent="$0.00";
+    $("pvLines").innerHTML=`<div class="empty2">Enter a price and qty</div>`;$("pvTotal").textContent=money(0);
   }else{
     const r=calc(f);
     $("pvLines").innerHTML=calcRows(f,r);$("pvTotal").textContent=money(r.total);
@@ -500,7 +539,7 @@ document.addEventListener("click",e=>{
   if(e.target.id=="clearBtn"){$("confirm").classList.add("show");return}
   if(e.target.id=="no"){$("confirm").classList.remove("show");return}
   if(e.target.id=="exBtn"){
-    if(e.target.dataset.ex=="on"){EXAMPLES.forEach(([c,n,du,dp,st,q],i)=>items.push({id:"ex"+i+Date.now().toString(36),cat:c,name:n,dUnits:du,dPrice:dp==null?null:Math.round(dp*100),store:Math.round(st*100),qty:q,ex:true}));showToast("Example items added")}
+    if(e.target.dataset.ex=="on"){EXAMPLES.filter(([c])=>settings.mode!="charity"||CHARITY.includes(c)).forEach(([c,n,du,dp,st,q],i)=>items.push({id:"ex"+i+Date.now().toString(36),cat:c,name:n,dUnits:du,dPrice:dp==null?null:Math.round(dp*100),store:Math.round(st*100),qty:q,ex:true}));showToast("Example items added")}
     else{lastRemoved=items.map((it,i)=>({it,i})).filter(x=>x.it.ex);items=items.filter(i=>!i.ex);if(lastRemoved.some(x=>x.it.id==editId))endEdit();showToast("Examples removed",true)}
     render();return}
   if(e.target.id=="yes"){lastRemoved=items.map((it,i)=>({it,i}));items=[];if(editId)endEdit();else render();showToast("Cart cleared",true)}
@@ -516,19 +555,45 @@ $("undo").addEventListener("click",()=>{
   lastRemoved.forEach(({it,i})=>items.splice(Math.min(i,items.length),0,it));lastRemoved=null;render();$("toast").classList.remove("show")});
 
 $("histBtn").addEventListener("click",()=>toggleHist($("hist").hidden));
+// Settings (defaults are Singapore)
+function applySettings(){if(!shownCats().some(([k])=>k==cat))cat=shownCats()[0][0];const r=document.documentElement.style;r.setProperty("--cur",JSON.stringify(settings.cur));r.setProperty("--curPad",(14+settings.cur.length*11)+"px")}
+function renderSettings(){
+  if($("settings").hidden)return;
+  const sel=(id,list,v)=>`<select id="${id}">${list.map(([k,t])=>`<option value="${esc(k)}"${k==v?" selected":""}>${esc(t)}</option>`).join("")}</select>`;
+  $("settings").innerHTML=`<h2>Settings <button type="button" id="setClose">Close</button></h2>
+  <div class="f"><label for="setCity">City</label>${sel("setCity",CITIES.map(c=>[c.id,c.name]),settings.city)}<div class="pastHint">Choosing a city also sets its currency and date format.</div></div>
+  <label class="chk${cityOf().id=="other"?" off":""}" style="margin-top:-6px;margin-bottom:8px"><input type="checkbox" id="setSg"${cityOf().id=="other"?" disabled":settings.stores?" checked":""}>Suggest ${esc(cityOf().id=="other"?"city":cityOf().name)} stores</label>
+  <div class="f"><label for="setMode">Shopping for</label>${sel("setMode",MODES,settings.mode)}<div class="pastHint">${settings.mode=="charity"?"Shows the 8 food drive categories.":"Shows all 12 categories."}</div></div>
+  <div class="f"><label for="setCur">Currency</label>${sel("setCur",CURS,settings.cur)}<div class="pastHint">Example: <b class="num">${money(1250)}</b></div></div>
+  <div class="f"><label for="setDate">Date format</label>${sel("setDate",DATEF,settings.date)}<div class="pastHint">Today: <b class="num">${fmtDate(Date.now())}</b></div></div>
+  <button type="button" class="setReset" id="setReset">Reset to Singapore defaults</button>`;
+}
+function refreshSettings(){if(!editId&&!shownCats().some(([k])=>k==cat)){cat=shownCats()[0][0];fillPick("")}try{localStorage.setItem(SKEY,JSON.stringify(settings))}catch(e){}applySettings();render();renderHist();preview();fillStore();renderSettings()}
+function toggleSettings(open){
+  $("settings").hidden=!open;$("setBtn").setAttribute("aria-expanded",open);$("setBtn").textContent=open?"Close settings":"Settings";
+  renderSettings();if(open)$("settings").scrollIntoView({block:"start"});
+}
+$("setBtn").addEventListener("click",()=>toggleSettings($("settings").hidden));
+$("settings").addEventListener("change",e=>{const t=e.target;
+  if(t.id=="setCity"){settings.city=t.value;const c=cityOf();settings.cur=c.cur;settings.date=c.date}else if(t.id=="setMode")settings.mode=t.value;else if(t.id=="setCur")settings.cur=t.value;else if(t.id=="setDate")settings.date=t.value;else if(t.id=="setSg")settings.stores=t.checked;else return;
+  refreshSettings()});
+$("settings").addEventListener("click",e=>{
+  if(e.target.id=="setClose")toggleSettings(false);
+  if(e.target.id=="setReset"){settings={...DEFAULTS};refreshSettings();showToast("Settings reset to Singapore")}});
+applySettings();
 $("hist").addEventListener("change",e=>{if(e.target.id=="cmpPick"){cmpKey=e.target.value;$("cmpOut").innerHTML=cmpKey?cmpHTML(cmpKey):""}});
 // Store dropdown: common stores, then stores you've used, then type a new one
 function fillStore(){
-  const mine=[...new Set([...storeHist,...hist2.slice().reverse().map(h=>h.store)])].filter(n=>n&&!STORES.includes(n));
+  const mine=[...new Set([...storeHist,...hist2.slice().reverse().map(h=>h.store)])].filter(n=>n&&!sgStores().includes(n));
   const opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
-  $("storePick").innerHTML=opt("","No store")+`<optgroup label="Common">${STORES.map(n=>opt(n,n)).join("")}</optgroup>`+
+  $("storePick").innerHTML=opt("","No store")+(sgStores().length?`<optgroup label="${esc(cityOf().name)} stores">${sgStores().map(n=>opt(n,n)).join("")}</optgroup>`:"")+
     (mine.length?`<optgroup label="Your stores">${mine.map(n=>opt(n,n)).join("")}</optgroup>`:"")+opt("__new","Type a new store…");
-  const known=!storeName||STORES.includes(storeName)||mine.includes(storeName);
+  const known=!storeName||sgStores().includes(storeName)||mine.includes(storeName);
   $("storePick").value=known?storeName:"__new";
   $("storeName").value=known?"":storeName;
   $("storeName").hidden=$("storePick").value!="__new";
 }
-function rememberStore(n){if(n&&!STORES.includes(n)&&!storeHist.includes(n)){storeHist.unshift(n);storeHist=storeHist.slice(0,30)}}
+function rememberStore(n){if(n&&!sgStores().includes(n)&&!storeHist.includes(n)){storeHist.unshift(n);storeHist=storeHist.slice(0,30)}}
 $("storePick").addEventListener("change",()=>{const v=$("storePick").value;
   if(v=="__new"){$("storeName").hidden=false;$("storeName").value="";$("storeName").focus();storeName=""}
   else{$("storeName").hidden=true;storeName=v}
