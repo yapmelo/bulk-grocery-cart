@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bulk grocery cart</title>
-<meta name="claude:search" content="A phone-friendly grocery list and cart for bulk shopping. Pick a category from large icon buttons, enter an item with its multi-buy deal, store unit price and quantity, and see the total worked out before adding it to the cart. The cart at the top tallies the one-unit deal prices, and a pencil on each item reopens it in the form to edit, like a shopping calculator or price-tag tally.">
+<title>Tenfold</title>
+<meta name="claude:search" content="Tenfold: a phone-friendly grocery list and cart for bulk shopping. Pick a category from large icon buttons, enter an item with its multi-buy deal, store unit price and quantity, and see the total worked out before adding it to the cart. The cart at the top tallies the one-unit deal prices, and a pencil on each item reopens it in the form to edit, like a shopping calculator or price-tag tally.">
+<link rel="icon" type="image/png" href="brand/tenfold-icon.png">
+<link rel="apple-touch-icon" href="brand/tenfold-icon.png">
+<meta name="theme-color" content="#166534">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -16,9 +19,11 @@ COLOUR and TYPE: white ground, deep produce green field for the cart, price-tag 
 LAYOUT: single column; cart, icon grid of categories, one form card, list under.
 */
 :root{color-scheme:light dark;
---bg:light-dark(#f6f7f4,#101512);--card:light-dark(#fff,#18201b);--ink:light-dark(#14201a,#eef3ef);
---mute:light-dark(#5d6b63,#9fb0a6);--line:light-dark(#dfe5e0,#2a352e);
---green:light-dark(#1d6b45,#1f5a3c);--greenInk:#fff;--tag:#ffd43b;--tagInk:#2a2300;--red:light-dark(#b3261e,#ff8a80)}
+--bg:light-dark(#FAFAFA,#0f1712);--card:light-dark(#FFFFFF,#16211a);--ink:light-dark(#111827,#eef3ef);
+--mute:light-dark(#4B5563,#a3b1a8);--line:light-dark(#E5E7EB,#2a352e);
+--green:#166534;--greenDk:#14532D;--greenInk:#fff;--tag:#EAB308;--tagInk:#111827;
+--butter:light-dark(#FEF9C3,#3a3410);--butterInk:light-dark(#111827,#fef9c3);--mint:light-dark(#F0FDF4,#132a1c);
+--red:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
@@ -159,13 +164,35 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
 .about summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;list-style:none}
 .about summary::-webkit-details-marker{display:none}
 .about p{max-width:36ch;margin:4px auto 0;line-height:1.5}
+.brandRow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-12px 0 2px}
+.brandLogo{display:block;height:52px;width:auto;margin-left:-16px}
+.brandRow .histLink{margin:0;padding:0 2px}
+.aboutLogo{display:block;height:48px;width:auto;margin:0 auto}
+/* brand: Forest Green header and active tabs, Harvest Gold calls to action, Pale Butter deals, Soft Mint totals */
+.add,.checkout{background:var(--tag);color:var(--tagInk)}
+.add:active:not(:disabled),.checkout:active{filter:brightness(.9)}
+.cartTop:active,.ck summary:active{filter:none}
+.cat[aria-pressed=true],.cat:active:not(:disabled){background:var(--mint);color:light-dark(#166534,#bbf7d0);border-color:var(--green)}
+.qtyTag{background:var(--greenDk);color:#fff}
+.allTot{background:var(--mint);border-top:0;border-radius:12px;padding:10px 12px;margin-top:10px}
+.pvTot{background:var(--mint);border-top:0;border-radius:12px;padding:10px 12px}
+.row.editing{background:var(--mint)}
+.deal{background:var(--butter);color:var(--butterInk);border:1px solid var(--tag)}
+.deal label{color:inherit}
+.deal input{background:#fff;color:#111827;border-color:#E5E7EB}
+.deal .money::before{color:#4B5563}
+.cat .ct{background:none;color:var(--mute);font-size:14px;font-weight:600;padding:0;min-width:0;top:6px;right:10px}
+.cat[aria-pressed=true] .ct{color:inherit}
+.cmpTbl td.best{background:var(--butter);border-radius:6px}
+.card.edit{border-color:var(--tag)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <section class="cart" id="cart">
-    <button type="button" class="histLink" id="histBtn" aria-expanded="false" aria-controls="hist">History</button>
+    <div class="brandRow"><img class="brandLogo" src="brand/tenfold-logo-white.png" alt="Tenfold" width="1092" height="320">
+    <button type="button" class="histLink" id="histBtn" aria-expanded="false" aria-controls="hist">History</button></div>
     <button class="cartTop" id="cartToggle" aria-expanded="false" aria-controls="cartBody">
       <span class="lbl"><b>Cart</b><span id="cartCount">0 items</span></span>
       <span class="grandBox"><span class="grand num" id="grand">$0.00</span><span class="grandSub">1-unit deal prices</span></span>
@@ -222,7 +249,8 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
 
   <details class="about">
     <summary>About</summary>
-    <p>Made for buying groceries in bulk for food drives, as a way of giving to charity. Plan what to buy, spot the best deals, and stretch every dollar further for the people it helps.</p>
+    <picture><source srcset="brand/tenfold-logo-white.png" media="(prefers-color-scheme: dark)"><img class="aboutLogo" src="brand/tenfold-logo.png" alt="Tenfold" width="1092" height="320"></picture>
+    <p>Tenfold is made for buying groceries in bulk for food drives, as a way of giving to charity. Plan what to buy, spot the best deals, and stretch every dollar further for the people it helps.</p>
   </details>
 </div>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo" type="button">Undo</button></div>
@@ -244,7 +272,7 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
 
 <script>
 {
-const CATS=[["can","Canned foods"],["egg","Eggs"],["rice","Rice / noodles"],["bisc","Biscuits"],["drink","Drinks"],["fruit","Fruits"],["veg","Vegetables"],["other","Others"]];
+const CATS=[["bisc","Biscuits"],["can","Canned Foods"],["drink","Drinks"],["egg","Eggs"],["fruit","Fruits"],["rice","Rice / Noodles"],["veg","Vegetables"],["other","Others"]];
 const KEY="bulkCart.v1";
 const SHOW_EXAMPLES=false; // true shows the "Add example items" button
 const $=id=>document.getElementById(id);

@@ -1,4 +1,6 @@
-# Bulk grocery cart
+# Tenfold
+
+![Tenfold](brand/tenfold-logo.png)
 
 A phone-friendly page for working out bulk grocery shopping.
 
@@ -9,4 +11,4 @@ A phone-friendly page for working out bulk grocery shopping.
 
 The cart is saved in your browser (localStorage) on the device you use; it does not sync between devices.
 
-It is a single `index.html` with no build step.
+It is a single `index.html` with no build step. Logos live in `brand/`.
