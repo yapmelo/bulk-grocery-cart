@@ -194,6 +194,7 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
 {
 const CATS=[["can","Canned foods"],["egg","Eggs"],["rice","Rice / noodles"],["bisc","Biscuits"],["drink","Drinks"],["fruit","Fruits"],["veg","Vegetables"],["other","Others"]];
 const KEY="bulkCart.v1";
+const SHOW_EXAMPLES=false; // true shows the "Add example items" button
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money=c=>"$"+(c/100).toFixed(2);
@@ -201,7 +202,7 @@ const cents=v=>{const n=parseFloat(v);return isFinite(n)&&n>=0?Math.round(n*100)
 const int=v=>{const n=parseInt(v,10);return isFinite(n)&&n>0?n:null};
 const catName=k=>CATS.find(c=>c[0]==k)[1];
 const nameOptional=k=>k=="egg";
-const PRESETS={can:["Tuna in water","Baked beans","Sardines","Luncheon meat","Corned beef","Sweet corn"],egg:["10 pack","30 pack","Free-range 10 pack"],rice:["Jasmine rice 5kg","Brown rice 5kg","Instant noodles 5-pack","Spaghetti","Rice vermicelli"],bisc:["Cream crackers","Digestives","Chocolate cookies","Wafers"],drink:["Mineral water 1.5L","Green tea 1.5L","Soft drink cans 24-pack","Orange juice 1L","UHT milk 1L"],fruit:["Apples","Bananas","Oranges","Grapes","Pears"],veg:["Broccoli","Carrots","Potatoes","Onions","Cabbage","Tomatoes"],other:["Peanuts","Toilet paper 10 rolls","Dish soap","Cooking oil 2L","Laundry detergent"]};
+const PRESETS={can:["Tuna in water","Baked beans","Sardines","Luncheon meat","Corned beef","Sweet corn"],egg:["10 pack","30 pack","Free-range 10 pack"],rice:["Jasmine rice 5kg","Brown rice 5kg","Instant noodles 5-pack","Spaghetti","Rice vermicelli"],bisc:["Cream crackers","Digestives","Chocolate cookies","Wafers"],drink:["Mineral water 1.5L","Green tea 1.5L","Soft drink cans 24-pack","Orange juice 1L","UHT milk 1L"],fruit:["Apples","Bananas","Oranges","Grapes","Pears"],veg:["Broccoli","Carrots","Potatoes","Onions","Cabbage","Tomatoes"],other:["Toilet paper 10 rolls","Dish soap","Cooking oil 2L","Laundry detergent"]};
 const HINTS={can:"e.g. Tuna in water",egg:"e.g. Free-range, 30 pack",rice:"e.g. Jasmine rice 5kg",bisc:"e.g. Cream crackers",drink:"e.g. Green tea 1.5L",fruit:"e.g. Apples, bag of 6",veg:"e.g. Broccoli",other:"e.g. Toilet paper 10 rolls"};
 // Example items: [cat, name, dealUnits, dealPrice, storePrice, qty] (prices in dollars)
 const EXAMPLES=[["can","Tuna chunks in water",3,5.5,2.1,12],["can","Baked beans",4,5,1.45,6],["egg","30 pack",2,13,7.2,3],["rice","Jasmine rice 5kg",2,22,12.5,2],["rice","Instant noodles 5-pack",3,9,3.4,7],["bisc","Cream crackers",2,4.5,2.6,4],["drink","Green tea 1.5L",2,4,2.35,9],["fruit","Apples, bag of 6",null,null,4.5,2],["veg","Broccoli",3,5,1.9,3],["other","Toilet paper 10 rolls",2,15,8.9,2]];
@@ -260,7 +261,8 @@ function render(){
     const sub=g.reduce((s,it)=>s+calc(it).total,0);
     return `<div class="grp"><h3><span>${n}</span><span class="num">${money(sub)}</span></h3>${g.map(rowHTML).join("")}</div>`}).join("");
   $("cartBody").innerHTML=groups?groups+`<div class="allTot"><span>Total for all qty</span><b class="num">${money(total)}</b></div><button type="button" class="clear" id="clearBtn">Clear cart</button><div class="confirm" id="confirm"><button type="button" class="yes" id="yes">Clear all</button><button type="button" class="no" id="no">Keep</button></div>`:`<div class="empty">Your cart is empty.</div>`;
-  $("cartBody").insertAdjacentHTML("beforeend",items.some(i=>i.ex)?`<button type="button" class="exBtn" id="exBtn" data-ex="off">Remove example items</button>`:`<button type="button" class="exBtn" id="exBtn" data-ex="on">Add example items</button>`);
+  if(items.some(i=>i.ex))$("cartBody").insertAdjacentHTML("beforeend",`<button type="button" class="exBtn" id="exBtn" data-ex="off">Remove example items</button>`);
+  else if(SHOW_EXAMPLES)$("cartBody").insertAdjacentHTML("beforeend",`<button type="button" class="exBtn" id="exBtn" data-ex="on">Add example items</button>`);
   $("cats").innerHTML=CATS.map(([k,n])=>{const c=items.filter(i=>i.cat==k).length;
     return `<button type="button" class="cat" data-k="${k}" aria-pressed="${k==cat}"${editId&&k!=cat?" disabled":""}><svg aria-hidden="true"><use href="#i-${k}"/></svg>${n}${c?`<span class="ct">${c}</span>`:""}</button>`}).join("")+`<p class="lockNote">Save or cancel your edit to change category.</p>`;
   $("cats").classList.toggle("locked",!!editId);
