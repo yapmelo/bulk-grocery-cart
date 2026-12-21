@@ -18,13 +18,12 @@ PICTURE: the working tool itself; the cart tally is the big number on top.
 COLOUR and TYPE: white ground, deep produce green field for the cart, price-tag yellow accent; Archivo.
 LAYOUT: single column; cart, icon grid of categories, one form card, list under.
 */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --bg:light-dark(#FAFAFA,#0f1712);--card:light-dark(#FFFFFF,#16211a);--ink:light-dark(#111827,#eef3ef);
 --mute:light-dark(#4B5563,#a3b1a8);--line:light-dark(#E5E7EB,#2a352e);
 --green:#166534;--greenDk:#14532D;--greenInk:#fff;--tag:#EAB308;--tagInk:#111827;
 --butter:light-dark(#FEF9C3,#3a3410);--butterInk:light-dark(#111827,#fef9c3);--mint:light-dark(#F0FDF4,#132a1c);
 --red:light-dark(#b3261e,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
 .wrap{max-width:560px;margin:0 auto;padding:0 14px 40px}
@@ -142,8 +141,6 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
 .cmpTbl .r{text-align:right;white-space:nowrap}
 .cmpTbl small{display:block;color:var(--mute)}
 .best{color:var(--green);font-weight:800}
-:root[data-theme=dark] .best{color:#7fd6a5}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .best{color:#7fd6a5}}
 .ck{border:1px solid var(--line);border-radius:14px;margin-top:8px;background:var(--card);overflow:hidden}
 .ck summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:12px 14px;min-height:44px}
 .ck summary::-webkit-details-marker{display:none}
@@ -249,7 +246,7 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
 
   <details class="about">
     <summary>About</summary>
-    <picture><source srcset="brand/tenfold-logo-white.png" media="(prefers-color-scheme: dark)"><img class="aboutLogo" src="brand/tenfold-logo.png" alt="Tenfold" width="1092" height="320"></picture>
+    <img class="aboutLogo" src="brand/tenfold-logo.png" alt="Tenfold" width="1092" height="320">
     <p>Tenfold is made for buying groceries in bulk for food drives, as a way of giving to charity. Plan what to buy, spot the best deals, and stretch every dollar further for the people it helps.</p>
   </details>
 </div>
