@@ -48,7 +48,9 @@ button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px
 
 /* rows */
 .row{display:grid;grid-template-columns:1fr auto 44px;gap:2px 8px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line)}
-.grp .row:last-child,.list .row:last-child{border-bottom:0}
+.list .row:last-child{border-bottom:0}
+.grp .row{border-bottom:0}
+.grp+.grp{border-top:1px solid var(--line);margin-top:6px;padding-top:4px}
 .row .nm{font-weight:600;overflow-wrap:anywhere}
 .row .tot{font-weight:800;text-align:right}
 .row .how{grid-column:1/3;margin-top:4px}
@@ -116,18 +118,54 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
 .editActs button{flex:1;background:var(--bg);border:1px solid var(--line)}
 .editActs .rm{color:var(--red)}
 .list h4{margin:18px 0 0;font-size:14px;color:var(--mute);font-weight:600;display:flex;justify-content:space-between}
-.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;gap:10px;align-items:center;transition:transform .25s;z-index:9;max-width:92vw;min-height:50px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;gap:10px;align-items:center;transition:transform .25s;z-index:9;width:max-content;max-width:92vw;min-height:50px}
 .toast.show{transform:translateX(-50%) translateY(0)}
 .toast button{background:var(--tag);color:var(--tagInk);min-height:38px}
 .confirm{display:none;gap:8px;margin-top:6px}.confirm.show{display:flex}
 .confirm button{flex:1}
 .yes{background:var(--red);color:#fff}.no{background:var(--line)}
+/* history, store */
+.histLink{background:none;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:14px;font-weight:600;min-height:36px;padding:0;margin:-6px 0 4px;opacity:.95}
+.checkout{width:100%;background:var(--green);color:var(--greenInk);min-height:56px;font-size:18px;font-weight:800;margin-top:10px}
+.storeF{margin-top:14px}
+.hist h2{display:flex;justify-content:space-between;align-items:center}
+.hist h2 button{background:none;color:var(--mute);font-size:14px;font-weight:600;padding:0 4px}
+.hist h3{font-size:16px;margin:18px 0 8px}
+.cmpTbl{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+.cmpTbl th{font-weight:600;color:var(--mute);text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+.cmpTbl td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.cmpTbl .r{text-align:right;white-space:nowrap}
+.cmpTbl small{display:block;color:var(--mute)}
+.best{color:var(--green);font-weight:800}
+:root[data-theme=dark] .best{color:#7fd6a5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .best{color:#7fd6a5}}
+.ck{border:1px solid var(--line);border-radius:14px;margin-top:8px;background:var(--card);overflow:hidden}
+.ck summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:12px 14px;min-height:44px}
+.ck summary::-webkit-details-marker{display:none}
+.ck summary b{font-size:16px}
+.ck summary .m{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.ck summary{background:var(--bg)}
+.ck[open] summary{background:var(--green);color:var(--greenInk)}
+.ck[open] summary .m{color:inherit;opacity:.85}
+.ckBody{padding:4px 14px 10px}
+.ckBody .row{grid-template-columns:1fr auto;border:0;position:relative;padding:14px 0}
+.ckBody .row+.row::before{content:"";position:absolute;top:0;left:50%;width:40%;transform:translateX(-50%);border-top:1px solid var(--line)}
+.qtyTag{display:inline-block;background:var(--ink);color:var(--bg);font-size:13px;font-weight:800;padding:1px 8px;border-radius:999px;margin-left:8px;vertical-align:1px}
+.ckLbl{font-size:12px;color:var(--mute);margin:12px 0 0}
+.ckDel{background:none;color:var(--red);width:100%;margin-top:4px}
+.pastHint{font-size:13px;color:var(--mute);margin-top:6px}
+.pastHint b{color:var(--ink)}
+.about{text-align:center;margin-top:36px;font-size:14px;color:var(--mute)}
+.about summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;list-style:none}
+.about summary::-webkit-details-marker{display:none}
+.about p{max-width:36ch;margin:4px auto 0;line-height:1.5}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <section class="cart" id="cart">
+    <button type="button" class="histLink" id="histBtn" aria-expanded="false" aria-controls="hist">History</button>
     <button class="cartTop" id="cartToggle" aria-expanded="false" aria-controls="cartBody">
       <span class="lbl"><b>Cart</b><span id="cartCount">0 items</span></span>
       <span class="grandBox"><span class="grand num" id="grand">$0.00</span><span class="grandSub">1-unit deal prices</span></span>
@@ -135,6 +173,14 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
     </button>
     <div class="cartBody" id="cartBody"></div>
   </section>
+
+  <section class="card hist" id="hist" hidden></section>
+
+  <div class="f storeF">
+    <label for="storePick">Store name <span class="hint">(optional)</span></label>
+    <select id="storePick"></select>
+    <input id="storeName" placeholder="Type store name" autocomplete="off" aria-label="Store name" hidden style="margin-top:8px">
+  </div>
 
   <nav class="cats" id="cats" aria-label="Categories"></nav>
 
@@ -144,6 +190,7 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
       <label for="pick">Item <span class="hint" id="nameHint"></span></label>
       <select id="pick"></select>
       <input id="name" placeholder="Type item name" enterkeyhint="next" aria-label="Item name" hidden>
+      <div class="pastHint" id="pastHint"></div>
     </div>
     <div class="deal">
       <label>Deal <span class="hint" style="color:inherit;opacity:.75">(optional)</span></label>
@@ -172,6 +219,11 @@ select{width:100%;min-height:48px;font:inherit;font-size:16px;color:inherit;bord
   </form>
 
   <section class="list" id="catList"></section>
+
+  <details class="about">
+    <summary>About</summary>
+    <p>Made for buying groceries in bulk for food drives, as a way of giving to charity. Plan what to buy, spot the best deals, and stretch every dollar further for the people it helps.</p>
+  </details>
 </div>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button id="undo" type="button">Undo</button></div>
 
@@ -207,9 +259,18 @@ const HINTS={can:"e.g. Tuna in water",egg:"e.g. Free-range, 30 pack",rice:"e.g. 
 // Example items: [cat, name, dealUnits, dealPrice, storePrice, qty] (prices in dollars)
 const EXAMPLES=[["can","Tuna chunks in water",3,5.5,2.1,12],["can","Baked beans",4,5,1.45,6],["egg","30 pack",2,13,7.2,3],["rice","Jasmine rice 5kg",2,22,12.5,2],["rice","Instant noodles 5-pack",3,9,3.4,7],["bisc","Cream crackers",2,4.5,2.6,4],["drink","Green tea 1.5L",2,4,2.35,9],["fruit","Apples, bag of 6",null,null,4.5,2],["veg","Broccoli",3,5,1.9,3],["other","Toilet paper 10 rolls",2,15,8.9,2]];
 
+const HKEY="bulkCart.history.v1";
+const STORES=["FairPrice","Giant","Sheng Siong","Cold Storage","Don Don Donki","Prime Supermarket"];
+let hist2=[],storeName="",storeHist=[],cmpKey="",undoFn=null;
+try{hist2=JSON.parse(localStorage.getItem(HKEY)||"[]")||[]}catch(e){}
+const saveHist=()=>{try{localStorage.setItem(HKEY,JSON.stringify(hist2))}catch(e){}};
+const DAYS=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const p2=n=>String(n).padStart(2,"0");
+const fmtDate=at=>{const d=new Date(at);return `${p2(d.getDate())}/${p2(d.getMonth()+1)}/${p2(d.getFullYear()%100)} ${DAYS[d.getDay()]}`};
+const fmtTime=at=>{const d=new Date(at);return `${p2(d.getHours())}:${p2(d.getMinutes())}`};
 let sortBy="addAsc",hist={},items=[],cat="can",editId=null,lastRemoved=null,toastT;
-try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){items=s.items||[];cat=s.cat||cat;hist=s.hist||{};sortBy=s.sortBy||sortBy}}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({items,cat,hist,sortBy}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s){items=s.items||[];cat=s.cat||cat;hist=s.hist||{};sortBy=s.sortBy||sortBy;storeName=s.storeName||"";storeHist=s.storeHist||[]}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({items,cat,hist,sortBy,storeName,storeHist}))}catch(e){}};
 
 // Pricing: full deal sets at deal price, leftover at store unit price.
 function calc(it){
@@ -260,7 +321,7 @@ function render(){
   const groups=CATS.map(([k,n])=>{const g=items.filter(i=>i.cat==k);if(!g.length)return"";
     const sub=g.reduce((s,it)=>s+calc(it).total,0);
     return `<div class="grp"><h3><span>${n}</span><span class="num">${money(sub)}</span></h3>${g.map(rowHTML).join("")}</div>`}).join("");
-  $("cartBody").innerHTML=groups?groups+`<div class="allTot"><span>Total for all qty</span><b class="num">${money(total)}</b></div><button type="button" class="clear" id="clearBtn">Clear cart</button><div class="confirm" id="confirm"><button type="button" class="yes" id="yes">Clear all</button><button type="button" class="no" id="no">Keep</button></div>`:`<div class="empty">Your cart is empty.</div>`;
+  $("cartBody").innerHTML=groups?groups+`<div class="allTot"><span>Total for all qty</span><b class="num">${money(total)}</b></div><button type="button" class="clear" id="clearBtn">Clear cart</button><div class="confirm" id="confirm"><button type="button" class="yes" id="yes">Clear all</button><button type="button" class="no" id="no">Keep</button></div><button type="button" class="checkout" id="checkoutBtn">Check out</button>`:`<div class="empty">Your cart is empty.</div>`;
   if(items.some(i=>i.ex))$("cartBody").insertAdjacentHTML("beforeend",`<button type="button" class="exBtn" id="exBtn" data-ex="off">Remove example items</button>`);
   else if(SHOW_EXAMPLES)$("cartBody").insertAdjacentHTML("beforeend",`<button type="button" class="exBtn" id="exBtn" data-ex="on">Add example items</button>`);
   $("cats").innerHTML=CATS.map(([k,n])=>{const c=items.filter(i=>i.cat==k).length;
@@ -277,6 +338,45 @@ function render(){
   save();
 }
 
+const itemKey=it=>it.cat+"|"+displayName(it).toLowerCase();
+// Every time an item was bought, newest first
+function pastOf(key){
+  return hist2.flatMap(h=>h.items.filter(i=>itemKey(i)==key).map(i=>({h,i,r:calc(i)}))).sort((a,b)=>b.h.at-a.h.at);
+}
+const where=h=>h.store?esc(h.store):"No store";
+function cmpHTML(key){
+  const rows=pastOf(key);if(!rows.length)return"";
+  const best=Math.min(...rows.map(x=>x.r.unit));
+  return `<table class="cmpTbl"><thead><tr><th>Date · store</th><th>Deal</th><th class="r">1 unit (deal)</th><th class="r">Store / unit</th></tr></thead><tbody>${rows.map(({h,i,r})=>
+    `<tr><td>${fmtDate(h.at)}<small>${where(h)}</small></td><td>${r.hasDeal?`${i.dUnits} for ${money(i.dPrice)}`:"—"}</td><td class="r num${r.unit==best?" best":""}">$${(r.unit/100).toFixed(2)}</td><td class="r num">${i.store!=null?money(i.store):"—"}</td></tr>`).join("")}</tbody></table>`;
+}
+function renderHist(){
+  if($("hist").hidden)return;
+  const head=`<h2>History <button type="button" id="histClose">Close</button></h2>`;
+  if(!hist2.length){$("hist").innerHTML=head+`<div class="empty">No checkouts yet. Open your cart and tap Check out to save one here.</div>`;return}
+  const seen=new Map();
+  hist2.forEach(h=>h.items.forEach(i=>{const k=itemKey(i);if(!seen.has(k))seen.set(k,i)}));
+  const opts=CATS.map(([k,n])=>{const g=[...seen.entries()].filter(([,i])=>i.cat==k).sort((a,b)=>displayName(a[1]).localeCompare(displayName(b[1])));
+    return g.length?`<optgroup label="${n}">${g.map(([key,i])=>`<option value="${esc(key)}"${key==cmpKey?" selected":""}>${esc(displayName(i))}</option>`).join("")}</optgroup>`:""}).join("");
+  const list=hist2.slice().sort((a,b)=>b.at-a.at).map(h=>{
+    const tot=h.items.reduce((s,i)=>s+calc(i).total,0),units=h.items.reduce((s,i)=>s+i.qty,0);
+    return `<details class="ck"><summary><b>${fmtDate(h.at)}</b><b class="num">${money(tot)}</b><span class="m">${where(h)} · ${h.items.length} item${h.items.length==1?"":"s"} · ${units} units · ${fmtTime(h.at)}</span></summary>
+    <div class="ckBody"><p class="ckLbl">Items</p>${h.items.map(i=>{const r=calc(i);return `<div class="row"><div class="nm">${esc(displayName(i))}<span class="qtyTag num">× ${i.qty}</span></div><div class="tot num">${money(r.total)}</div><div class="unit">${r.hasDeal?`Deal ${i.dUnits} for ${money(i.dPrice)} · 1 unit with deal: <b class="num">$${(r.unit/100).toFixed(2)}</b>`:`No deal · 1 unit at store: <b class="num">${money(i.store)}</b>`}</div><div class="how">${calcRows(i,r)}</div></div>`}).join("")}
+    <button type="button" class="ckDel" data-hdel="${esc(h.id)}">Delete this checkout</button></div></details>`}).join("");
+  $("hist").innerHTML=head+`<label for="cmpPick">Compare prices</label><select id="cmpPick"><option value="">Choose an item…</option>${opts}</select><div id="cmpOut">${cmpKey?cmpHTML(cmpKey):""}</div><h3>Past checkouts</h3>${list}`;
+}
+function toggleHist(open){
+  $("hist").hidden=!open;$("histBtn").setAttribute("aria-expanded",open);$("histBtn").textContent=open?"Close history":"History";
+  renderHist();if(open)$("hist").scrollIntoView({block:"start"});
+}
+function checkout(){
+  if(!items.length)return;
+  if(editId){editId=null;resetForm()}
+  const entry={id:"h"+Date.now().toString(36),at:Date.now(),store:storeName,items:JSON.parse(JSON.stringify(items))};
+  rememberStore(storeName);
+  const prev=items;hist2.push(entry);items=[];saveHist();render();renderHist();fillStore();
+  showToast(`Checked out · saved ${fmtDate(entry.at)}`,true,()=>{hist2=hist2.filter(h=>h.id!=entry.id);items=prev;saveHist()});
+}
 function readForm(){
   return{name:pickedName(),dUnits:int($("dUnits").value),dPrice:cents($("dPrice").value),
     store:cents($("store").value),qty:int($("qty").value)};
@@ -299,6 +399,11 @@ $("pick").addEventListener("change",()=>{const n=$("pick").value=="__new";$("nam
 function remember(n){if(!n)return;const h=hist[cat]||(hist[cat]=[]);if(!h.includes(n)&&!PRESETS[cat].includes(n))h.unshift(n);hist[cat]=h.slice(0,30)}
 function preview(){
   const f=readForm();
+  const nm=f.name||(nameOptional(cat)?catName(cat):"");
+  const past=nm?pastOf(cat+"|"+nm.toLowerCase()):[];
+  if(past.length){const last=past[0],best=past.reduce((a,b)=>b.r.unit<a.r.unit?b:a);
+    $("pastHint").innerHTML=`Last time: <b class="num">$${(last.r.unit/100).toFixed(2)}</b>/unit at ${where(last.h)}, ${fmtDate(last.h.at)}`+(best!==last?` · Lowest: <b class="num">$${(best.r.unit/100).toFixed(2)}</b> at ${where(best.h)}, ${fmtDate(best.h.at)}`:"");
+  }else $("pastHint").textContent="";
   const partialDeal=(f.dUnits==null)!==(f.dPrice==null);
   $("dealEach").textContent=f.dUnits&&f.dPrice!=null?`1 unit with deal: $${(f.dPrice/f.dUnits/100).toFixed(2)}`:"1 unit with deal: —";
   let warn="",ok=false;
@@ -362,6 +467,11 @@ document.addEventListener("click",e=>{
     if(editId==it.id)endEdit();else render();showToast(`Removed ${displayName(it)}`,true);return}
   const p=e.target.closest("[data-edit]");
   if(p){startEdit(p.dataset.edit);return}
+  if(e.target.id=="checkoutBtn"){checkout();return}
+  if(e.target.id=="histClose"){toggleHist(false);return}
+  const hd=e.target.closest("[data-hdel]");
+  if(hd){const i=hist2.findIndex(h=>h.id==hd.dataset.hdel);if(i<0)return;const h=hist2[i];hist2.splice(i,1);saveHist();renderHist();preview();
+    showToast(`Deleted checkout ${fmtDate(h.at)}`,true,()=>{hist2.splice(i,0,h);saveHist()});return}
   if(e.target.id=="clearBtn"){$("confirm").classList.add("show");return}
   if(e.target.id=="no"){$("confirm").classList.remove("show");return}
   if(e.target.id=="exBtn"){
@@ -370,14 +480,38 @@ document.addEventListener("click",e=>{
     render();return}
   if(e.target.id=="yes"){lastRemoved=items.map((it,i)=>({it,i}));items=[];if(editId)endEdit();else render();showToast("Cart cleared",true)}
 });
-function showToast(msg,undo){
+function showToast(msg,undo,fn){
+  undoFn=fn||null;
   $("toastMsg").textContent=msg;$("undo").style.display=undo?"":"none";
   $("toast").classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>$("toast").classList.remove("show"),undo?5000:1800);
 }
-$("undo").addEventListener("click",()=>{if(!lastRemoved)return;
+$("undo").addEventListener("click",()=>{
+  if(undoFn){const f=undoFn;undoFn=null;f();render();renderHist();preview();$("toast").classList.remove("show");return}
+  if(!lastRemoved)return;
   lastRemoved.forEach(({it,i})=>items.splice(Math.min(i,items.length),0,it));lastRemoved=null;render();$("toast").classList.remove("show")});
 
-fillPick("");render();preview();
+$("histBtn").addEventListener("click",()=>toggleHist($("hist").hidden));
+$("hist").addEventListener("change",e=>{if(e.target.id=="cmpPick"){cmpKey=e.target.value;$("cmpOut").innerHTML=cmpKey?cmpHTML(cmpKey):""}});
+// Store dropdown: common stores, then stores you've used, then type a new one
+function fillStore(){
+  const mine=[...new Set([...storeHist,...hist2.slice().reverse().map(h=>h.store)])].filter(n=>n&&!STORES.includes(n));
+  const opt=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
+  $("storePick").innerHTML=opt("","No store")+`<optgroup label="Common">${STORES.map(n=>opt(n,n)).join("")}</optgroup>`+
+    (mine.length?`<optgroup label="Your stores">${mine.map(n=>opt(n,n)).join("")}</optgroup>`:"")+opt("__new","Type a new store…");
+  const known=!storeName||STORES.includes(storeName)||mine.includes(storeName);
+  $("storePick").value=known?storeName:"__new";
+  $("storeName").value=known?"":storeName;
+  $("storeName").hidden=$("storePick").value!="__new";
+}
+function rememberStore(n){if(n&&!STORES.includes(n)&&!storeHist.includes(n)){storeHist.unshift(n);storeHist=storeHist.slice(0,30)}}
+$("storePick").addEventListener("change",()=>{const v=$("storePick").value;
+  if(v=="__new"){$("storeName").hidden=false;$("storeName").value="";$("storeName").focus();storeName=""}
+  else{$("storeName").hidden=true;storeName=v}
+  save()});
+$("storeName").addEventListener("input",()=>{storeName=$("storeName").value.trim();save()});
+$("storeName").addEventListener("change",()=>{rememberStore(storeName);save()});
+fillStore();
+fillPick("");render();renderHist();preview();
 }
 </script>
 </body>
